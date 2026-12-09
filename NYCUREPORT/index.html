@@ -503,7 +503,7 @@
 
     <div class="section-header">
       <h2 id="currentCategoryTitle">全部報告</h2>
-      <span class="item-count" id="itemCount">3 個項目</span>
+      <span class="item-count" id="itemCount">4 個項目</span>
     </div>
 
     <div class="table-wrap">
@@ -524,13 +524,13 @@
   <!-- 新增 / 編輯視窗 -->
   <div class="modal-backdrop" id="itemModal">
     <div class="modal">
-      <h3 id="modalTitle">新增報告</h3>
+      <h3 id="modalTitle">編輯報告</h3>
       <form id="itemForm" onsubmit="handleFormSubmit(event)">
-        <input type="hidden" id="editIndex" value="-1">
+        <input type="hidden" id="editIndex" value="2">
         <div class="form-group">
           <label for="itemCategory">分類標籤</label>
           <input type="text" id="itemCategory" list="categoryOptions" placeholder="例如：國際行銷、決策科學、AI 商業應用" required="">
-          <datalist id="categoryOptions"><option value="課堂報告"></option><option value="AI 商業應用"></option></datalist>
+          <datalist id="categoryOptions"><option value="課堂報告"></option><option value="論文報告"></option></datalist>
           <div class="form-hint">可直接選擇現有分類，或輸入新名稱自動建立分頁。</div>
         </div>
         <div class="form-group">
@@ -554,7 +554,7 @@
     </div>
   </div>
 
-  <div class="toast" id="toast">已新增報告項目（記得點「儲存」寫入檔案）</div>
+  <div class="toast" id="toast">已更新報告項目（記得點「儲存」寫入檔案）</div>
 
   <!-- 密碼設定（僅儲存 SHA-256 雜湊值，無明文密碼；空字串時預設密碼為 nycu2026） -->
   <script id="app-config" type="application/json">
@@ -568,21 +568,27 @@
 [
   {
     "category": "課堂報告",
+    "name": "論文報告",
+    "url": "./MAKE_BUY_彙整__20261209.pptx",
+    "desc": "課堂發表簡報"
+  },
+  {
+    "category": "課堂報告",
     "name": "報告音檔",
     "url": "./1209報告內外部績效互補性-哲尾.m4a",
     "desc": "https://drive.google.com/file/d/1qjR520A-32f23EOreG0kPpFR8FIZT6Pn/view"
   },
   {
     "category": "課堂報告",
-    "name": "論文報告",
-    "url": "./MAKE_BUY_彙整__20261209.pptx",
+    "name": "參考文件1",
+    "url": "./論文內容分析_8頁.html",
     "desc": "課堂發表簡報"
   },
   {
-    "category": "AI 商業應用",
-    "name": "AI 商業應用個案分析",
-    "url": "./ai-business-case.html",
-    "desc": "期末分組報告整理"
+    "category": "論文報告",
+    "name": "參考文件2",
+    "url": "./論文內容分析_8頁.pdf",
+    "desc": "課堂發表簡報"
   }
 ]
   </script>
