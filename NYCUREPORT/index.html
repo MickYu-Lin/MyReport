@@ -30,6 +30,69 @@
       line-height: 1.5;
     }
 
+    /* 密碼鎖定畫面 */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
+      text-align: center;
+    }
+
+    .auth-card .eyebrow {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.4rem;
+      color: #0f172a;
+    }
+
+    .auth-card p {
+      margin: 0 0 20px 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      outline: none;
+      text-align: center;
+      letter-spacing: 0.05em;
+    }
+
+    .auth-input:focus {
+      border-color: var(--primary);
+    }
+
+    .auth-error {
+      color: var(--danger);
+      font-size: 0.84rem;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
     .container {
       max-width: 1180px;
       margin: 0 auto;
@@ -130,6 +193,7 @@
     .toolbar-right {
       margin-left: auto;
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
@@ -393,7 +457,22 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- 密碼鎖定遮罩 -->
+  <div class="auth-overlay" id="authOverlay" style="display: flex;">
+    <div class="auth-card">
+      <span class="eyebrow">MICK / MY REPORTS</span>
+      <h2>我的報告庫</h2>
+      <p>請輸入存取密碼以檢視簡報與文件清單</p>
+      <form onsubmit="handleUnlock(event)">
+        <input type="password" class="auth-input" id="passwordInput" placeholder="輸入密碼" autocomplete="current-password" required="" autofocus="">
+        <div class="auth-error" id="authError"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">解鎖進入</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 主畫面（預設隱藏，驗證密碼後顯示） -->
+  <div class="container" id="mainApp" style="display: none;">
     <div class="header">
       <span class="eyebrow">MICK / MY REPORTS</span>
       <h1>我的報告庫</h1>
@@ -406,13 +485,15 @@
       <button class="btn edit-only" onclick="saveAsNewFile()">另存新檔 / 更換檔案</button>
       <button class="btn edit-only" onclick="downloadCopy()">下載副本</button>
       <button class="btn edit-only" id="undoBtn" onclick="undo()" disabled="">復原上一步</button>
+      <button class="btn edit-only" onclick="changePassword()">修改密碼</button>
       <div class="toolbar-right">
         <button class="btn" id="modeToggleBtn" onclick="togglePresentMode()">切換簡報模式（隱藏編輯）</button>
+        <button class="btn" onclick="lockApp()">鎖定頁面</button>
       </div>
     </div>
 
     <div class="status-note edit-only" id="statusNote">
-      目前內容已包含在這份 HTML 內。本機編輯後請點「儲存」寫回原檔，再上傳至 GitHub；若直接從線上網址修改，請點「下載副本」覆蓋原檔後上傳。
+      目前內容與密碼設定已包含在這份 HTML 內。修改後請點「儲存」寫回原檔，再推送至 GitHub。
     </div>
 
     <div class="tabs-bar">
@@ -443,9 +524,9 @@
   <!-- 新增 / 編輯視窗 -->
   <div class="modal-backdrop" id="itemModal">
     <div class="modal">
-      <h3 id="modalTitle">編輯報告</h3>
+      <h3 id="modalTitle">新增報告</h3>
       <form id="itemForm" onsubmit="handleFormSubmit(event)">
-        <input type="hidden" id="editIndex" value="0">
+        <input type="hidden" id="editIndex" value="-1">
         <div class="form-group">
           <label for="itemCategory">分類標籤</label>
           <input type="text" id="itemCategory" list="categoryOptions" placeholder="例如：國際行銷、決策科學、AI 商業應用" required="">
@@ -473,9 +554,16 @@
     </div>
   </div>
 
-  <div class="toast" id="toast">已更新報告項目（記得點「儲存」寫入檔案）</div>
+  <div class="toast" id="toast">已新增報告項目（記得點「儲存」寫入檔案）</div>
 
-  <!-- 報告資料直接內嵌於此，儲存 HTML 時會自動更新這段 JSON -->
+  <!-- 密碼設定（僅儲存 SHA-256 雜湊值，無明文密碼；空字串時預設密碼為 nycu2026） -->
+  <script id="app-config" type="application/json">
+{
+  "passwordHash": "46054c2a672d29411da03430a66ce1e82b6d9870f13b44a21d5ac90e3b8ac9ac"
+}
+  </script>
+
+  <!-- 報告資料直接內嵌於此 -->
   <script id="report-data" type="application/json">
 [
   {
@@ -487,7 +575,7 @@
   {
     "category": "課堂報告",
     "name": "論文報告",
-    "url": "./MAKE_BUY_彙整＿20261209.pptx",
+    "url": "./MAKE_BUY_彙整__20261209.pptx",
     "desc": "課堂發表簡報"
   },
   {
@@ -501,18 +589,158 @@
 
   <script>
     let items = [];
+    let appConfig = { passwordHash: '' };
     let undoStack = [];
     let currentCategory = '全部報告';
     let fileHandle = null;
+    const SESSION_KEY = 'mick_myreport_unlocked_v1';
+
+    // 純 JS SHA-256 雜湊函式（同時支援本機 file:// 與線上 https://）
+    function sha256(str) {
+      const utf8 = unescape(encodeURIComponent(str));
+      const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = utf8.length * 8;
+
+      const hash = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ];
+      const k = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+
+      for (let i = 0; i < utf8.length; i++) {
+        words[i >> 2] |= utf8.charCodeAt(i) << ((3 - i) % 4) * 8;
+      }
+      words[asciiBitLength >> 5] |= 0x80 << (24 - asciiBitLength % 32);
+      words[((asciiBitLength + 64 >> 9) << 4) + 15] = asciiBitLength;
+
+      const w = new Array(64);
+      for (let j = 0; j < words.length; j += 16) {
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          if (i < 16) {
+            w[i] = words[j + i] | 0;
+          } else {
+            const gamma0x = w[i - 15];
+            const gamma0 = rightRotate(gamma0x, 7) ^ rightRotate(gamma0x, 18) ^ (gamma0x >>> 3);
+            const gamma1x = w[i - 2];
+            const gamma1 = rightRotate(gamma1x, 17) ^ rightRotate(gamma1x, 19) ^ (gamma1x >>> 10);
+            w[i] = (w[i - 16] + gamma0 + w[i - 7] + gamma1) | 0;
+          }
+          const ch = (hash[4] & hash[5]) ^ (~hash[4] & hash[6]);
+          const maj = (hash[0] & hash[1]) ^ (hash[0] & hash[2]) ^ (hash[1] & hash[2]);
+          const sigma0 = rightRotate(hash[0], 2) ^ rightRotate(hash[0], 13) ^ rightRotate(hash[0], 22);
+          const sigma1 = rightRotate(hash[4], 6) ^ rightRotate(hash[4], 11) ^ rightRotate(hash[4], 25);
+          const t1 = (hash[7] + sigma1 + ch + k[i] + w[i]) | 0;
+          const t2 = (sigma0 + maj) | 0;
+
+          hash[7] = hash[6];
+          hash[6] = hash[5];
+          hash[5] = hash[4];
+          hash[4] = (hash[3] + t1) | 0;
+          hash[3] = hash[2];
+          hash[2] = hash[1];
+          hash[1] = hash[0];
+          hash[0] = (t1 + t2) | 0;
+        }
+        for (let i = 0; i < 8; i++) {
+          hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+      }
+
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function getActivePasswordHash() {
+      return (appConfig.passwordHash && appConfig.passwordHash.trim())
+        ? appConfig.passwordHash.trim()
+        : sha256('nycu2026');
+    }
 
     function init() {
-      const dataEl = document.getElementById('report-data');
       try {
+        const cfgEl = document.getElementById('app-config');
+        appConfig = JSON.parse(cfgEl.textContent.trim()) || { passwordHash: '' };
+      } catch (e) {
+        appConfig = { passwordHash: '' };
+      }
+
+      try {
+        const dataEl = document.getElementById('report-data');
         items = JSON.parse(dataEl.textContent.trim()) || [];
       } catch (e) {
         items = [];
       }
+
+      if (sessionStorage.getItem(SESSION_KEY) === getActivePasswordHash()) {
+        unlockScreen();
+      }
+    }
+
+    function handleUnlock(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('passwordInput');
+      const errorEl = document.getElementById('authError');
+      const inputHash = sha256(inputEl.value);
+
+      if (inputHash === getActivePasswordHash()) {
+        sessionStorage.setItem(SESSION_KEY, inputHash);
+        inputEl.value = '';
+        errorEl.textContent = '';
+        unlockScreen();
+      } else {
+        errorEl.textContent = '密碼錯誤，請重新輸入。';
+        inputEl.select();
+      }
+    }
+
+    function unlockScreen() {
+      document.getElementById('authOverlay').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
       renderAll();
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('mainApp').style.display = 'none';
+      document.getElementById('authOverlay').style.display = 'flex';
+      document.getElementById('passwordInput').focus();
+    }
+
+    function changePassword() {
+      const newPwd = prompt('請輸入新的存取密碼（建議 6 個字元以上）：');
+      if (newPwd === null) return;
+      if (newPwd.trim().length < 4) {
+        alert('密碼長度至少需要 4 個字元。');
+        return;
+      }
+      const confirmPwd = prompt('請再次輸入新密碼以確認：');
+      if (newPwd !== confirmPwd) {
+        alert('兩次輸入的密碼不一致，未變更密碼。');
+        return;
+      }
+      const newHash = sha256(newPwd);
+      appConfig.passwordHash = newHash;
+      sessionStorage.setItem(SESSION_KEY, newHash);
+      showToast('密碼已更新！請務必點擊「儲存」寫回 HTML 檔案。');
     }
 
     function escapeHtml(str) {
@@ -680,7 +908,6 @@
     }
 
     function buildSerializedHtml() {
-      // 儲存前先暫時清空動態渲染節點與狀態，確保產出的 HTML 乾淨不重複
       const wasPresent = document.body.classList.contains('present-mode');
       document.body.classList.remove('present-mode');
       closeModal();
@@ -688,14 +915,22 @@
       document.getElementById('categoryTabs').innerHTML = '';
       document.getElementById('reportTableBody').innerHTML = '';
       document.getElementById('searchInput').value = '';
+      document.getElementById('passwordInput').value = '';
+      document.getElementById('authError').textContent = '';
       document.getElementById('undoBtn').disabled = true;
 
-      const dataEl = document.getElementById('report-data');
-      dataEl.textContent = '\n' + JSON.stringify(items, null, 2) + '\n  ';
+      // 儲存的檔案預設為鎖定狀態
+      document.getElementById('authOverlay').style.display = 'flex';
+      document.getElementById('mainApp').style.display = 'none';
+
+      document.getElementById('app-config').textContent = '\n' + JSON.stringify(appConfig, null, 2) + '\n  ';
+      document.getElementById('report-data').textContent = '\n' + JSON.stringify(items, null, 2) + '\n  ';
 
       const htmlOutput = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
-      // 還原目前畫面狀態
+      // 還原目前編輯中的解鎖畫面狀態
+      document.getElementById('authOverlay').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
       if (wasPresent) document.body.classList.add('present-mode');
       document.getElementById('undoBtn').disabled = undoStack.length === 0;
       renderAll();
