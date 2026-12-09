@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mick / My Reports 我的報告庫</title>
+  <style>
+    :root {
+      --bg-page: #f7faf8;
+      --bg-card: #ffffff;
+      --bg-hover: #f0f7f3;
+      --primary: #1b5e3a;
+      --primary-hover: #14472c;
+      --primary-light: #e6f2ec;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-warn: #9a5b13;
+      --border: #dce4df;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 32px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* 頁首區塊 */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* 工具列按鈕 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 15px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger-bg);
+      border-color: #fca5a5;
+    }
+
+    .toolbar-right {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .status-note {
+      font-size: 0.84rem;
+      color: var(--text-warn);
+      margin-bottom: 18px;
+    }
+
+    /* 分類標籤列 */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      padding: 7px 16px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab.active {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .search-input {
+      padding: 7px 13px;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: var(--bg-card);
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* 區塊標題 */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .item-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* 表格卡片 */
+    .table-wrap {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 13px 18px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: #f8faf9;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 15px 18px;
+      border-bottom: 1px solid #eef2f0;
+      vertical-align: middle;
+      font-size: 0.92rem;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .item-link {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .item-link:hover {
+      text-decoration: underline;
+    }
+
+    .url-cell {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: #334155;
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .desc-cell {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .actions-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    /* 簡報模式（隱藏管理按鈕） */
+    body.present-mode .edit-only {
+      display: none !important;
+    }
+
+    /* 彈出視窗 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal h3 {
+      margin: 0 0 18px 0;
+      font-size: 1.2rem;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 0.92rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .form-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* 提示訊息 Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="eyebrow">MICK / MY REPORTS</span>
+      <h1>我的報告庫</h1>
+      <span class="subtitle">課堂簡報、專題網頁與研究文件，一頁集中管理。</span>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary edit-only" onclick="openModal()">+ 新增報告</button>
+      <button class="btn edit-only" onclick="saveToFile()">儲存</button>
+      <button class="btn edit-only" onclick="saveAsNewFile()">另存新檔 / 更換檔案</button>
+      <button class="btn edit-only" onclick="downloadCopy()">下載副本</button>
+      <button class="btn edit-only" id="undoBtn" onclick="undo()" disabled="">復原上一步</button>
+      <div class="toolbar-right">
+        <button class="btn" id="modeToggleBtn" onclick="togglePresentMode()">切換簡報模式（隱藏編輯）</button>
+      </div>
+    </div>
+
+    <div class="status-note edit-only" id="statusNote">
+      目前內容已包含在這份 HTML 內。本機編輯後請點「儲存」寫回原檔，再上傳至 GitHub；若直接從線上網址修改，請點「下載副本」覆蓋原檔後上傳。
+    </div>
+
+    <div class="tabs-bar">
+      <div class="tabs" id="categoryTabs"></div>
+      <input type="text" class="search-input" id="searchInput" placeholder="搜尋報告名稱或說明..." oninput="renderTable()">
+    </div>
+
+    <div class="section-header">
+      <h2 id="currentCategoryTitle">全部報告</h2>
+      <span class="item-count" id="itemCount">2 個項目</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 26%;">報告名稱</th>
+            <th style="width: 32%;">網址 / 檔案路徑</th>
+            <th style="width: 24%;">說明 / 日期</th>
+            <th style="width: 18%; text-align: right;">操作</th>
+          </tr>
+        </thead>
+        <tbody id="reportTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 新增 / 編輯視窗 -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <h3 id="modalTitle">編輯報告</h3>
+      <form id="itemForm" onsubmit="handleFormSubmit(event)">
+        <input type="hidden" id="editIndex" value="0">
+        <div class="form-group">
+          <label for="itemCategory">分類標籤</label>
+          <input type="text" id="itemCategory" list="categoryOptions" placeholder="例如：國際行銷、決策科學、AI 商業應用" required="">
+          <datalist id="categoryOptions"><option value="課堂報告"></option><option value="AI 商業應用"></option></datalist>
+          <div class="form-hint">可直接選擇現有分類，或輸入新名稱自動建立分頁。</div>
+        </div>
+        <div class="form-group">
+          <label for="itemName">報告名稱</label>
+          <input type="text" id="itemName" placeholder="例如：2026/12/10 期末專題報告" required="">
+        </div>
+        <div class="form-group">
+          <label for="itemUrl">網址 / 相對路徑</label>
+          <input type="text" id="itemUrl" placeholder="例如：./20261210-report.html 或 https://..." required="">
+          <div class="form-hint">同資料夾內的網頁可直接填 ./檔名.html</div>
+        </div>
+        <div class="form-group">
+          <label for="itemDesc">說明 / 備註</label>
+          <input type="text" id="itemDesc" placeholder="例如：交大科管所課堂報告簡報">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal()">取消</button>
+          <button type="submit" class="btn btn-primary">確定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已更新報告項目（記得點「儲存」寫入檔案）</div>
+
+  <!-- 報告資料直接內嵌於此，儲存 HTML 時會自動更新這段 JSON -->
+  <script id="report-data" type="application/json">
+[
+  {
+    "category": "課堂報告",
+    "name": "論文報告",
+    "url": "./MAKE_BUY_彙整＿20261209.pptx",
+    "desc": "課堂發表簡報"
+  },
+  {
+    "category": "AI 商業應用",
+    "name": "AI 商業應用個案分析",
+    "url": "./ai-business-case.html",
+    "desc": "期末分組報告整理"
+  }
+]
+  </script>
+
+  <script>
+    let items = [];
+    let undoStack = [];
+    let currentCategory = '全部報告';
+    let fileHandle = null;
+
+    function init() {
+      const dataEl = document.getElementById('report-data');
+      try {
+        items = JSON.parse(dataEl.textContent.trim()) || [];
+      } catch (e) {
+        items = [];
+      }
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function pushUndo() {
+      undoStack.push(JSON.parse(JSON.stringify(items)));
+      if (undoStack.length > 30) undoStack.shift();
+      document.getElementById('undoBtn').disabled = undoStack.length === 0;
+    }
+
+    function undo() {
+      if (undoStack.length === 0) return;
+      items = undoStack.pop();
+      document.getElementById('undoBtn').disabled = undoStack.length === 0;
+      renderAll();
+      showToast('已復原上一步變更');
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderTable();
+    }
+
+    function renderTabs() {
+      const categories = ['全部報告', ...new Set(items.map(i => i.category).filter(Boolean))];
+      if (!categories.includes(currentCategory)) {
+        currentCategory = '全部報告';
+      }
+
+      const tabsEl = document.getElementById('categoryTabs');
+      tabsEl.innerHTML = categories.map(cat => `
+        <button class="tab ${cat === currentCategory ? 'active' : ''}" onclick="selectCategory('${escapeHtml(cat)}')">
+          ${escapeHtml(cat)}
+        </button>
+      `).join('');
+
+      const datalistEl = document.getElementById('categoryOptions');
+      datalistEl.innerHTML = categories
+        .filter(c => c !== '全部報告')
+        .map(cat => `<option value="${escapeHtml(cat)}">`)
+        .join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderAll();
+    }
+
+    function renderTable() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('currentCategoryTitle').textContent = currentCategory;
+
+      const filtered = items
+        .map((item, originalIndex) => ({ ...item, originalIndex }))
+        .filter(item => {
+          const matchCat = currentCategory === '全部報告' || item.category === currentCategory;
+          const matchKw = !keyword ||
+            item.name.toLowerCase().includes(keyword) ||
+            (item.desc || '').toLowerCase().includes(keyword) ||
+            item.url.toLowerCase().includes(keyword);
+          return matchCat && matchKw;
+        });
+
+      document.getElementById('itemCount').textContent = `${filtered.length} 個項目`;
+
+      const tbody = document.getElementById('reportTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-state">目前沒有符合的報告項目，請點擊上方「+ 新增報告」建立。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td>
+            <a class="item-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+              ${escapeHtml(item.name)} <span>↗</span>
+            </a>
+          </td>
+          <td class="url-cell" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</td>
+          <td class="desc-cell">${escapeHtml(item.desc || '')}</td>
+          <td class="actions-cell">
+            <div class="actions-group">
+              <button class="btn btn-sm" onclick="copyUrl('${escapeHtml(item.url)}')">複製網址</button>
+              <button class="btn btn-sm edit-only" onclick="openModal(${item.originalIndex})">編輯</button>
+              <button class="btn btn-sm btn-danger edit-only" onclick="deleteItem(${item.originalIndex})">刪除</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openModal(index = -1) {
+      const modal = document.getElementById('itemModal');
+      const titleEl = document.getElementById('modalTitle');
+      document.getElementById('editIndex').value = index;
+
+      if (index >= 0 && items[index]) {
+        titleEl.textContent = '編輯報告';
+        document.getElementById('itemCategory').value = items[index].category;
+        document.getElementById('itemName').value = items[index].name;
+        document.getElementById('itemUrl').value = items[index].url;
+        document.getElementById('itemDesc').value = items[index].desc || '';
+      } else {
+        titleEl.textContent = '新增報告';
+        document.getElementById('itemForm').reset();
+        document.getElementById('itemCategory').value = currentCategory === '全部報告' ? '課堂報告' : currentCategory;
+      }
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('itemModal').classList.remove('open');
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const index = parseInt(document.getElementById('editIndex').value, 10);
+      const newItem = {
+        category: document.getElementById('itemCategory').value.trim(),
+        name: document.getElementById('itemName').value.trim(),
+        url: document.getElementById('itemUrl').value.trim(),
+        desc: document.getElementById('itemDesc').value.trim()
+      };
+
+      pushUndo();
+      if (index >= 0) {
+        items[index] = newItem;
+        showToast('已更新報告項目（記得點「儲存」寫入檔案）');
+      } else {
+        items.unshift(newItem);
+        showToast('已新增報告項目（記得點「儲存」寫入檔案）');
+      }
+
+      closeModal();
+      renderAll();
+    }
+
+    function deleteItem(index) {
+      if (!confirm(`確定要刪除「${items[index].name}」嗎？`)) return;
+      pushUndo();
+      items.splice(index, 1);
+      renderAll();
+      showToast('已刪除項目（可點「復原上一步」還原）');
+    }
+
+    function copyUrl(rawUrl) {
+      const fullUrl = new URL(rawUrl, window.location.href).href;
+      navigator.clipboard.writeText(fullUrl).then(() => {
+        showToast('已複製完整網址：' + fullUrl);
+      }).catch(() => {
+        showToast('複製失敗，請手動複製');
+      });
+    }
+
+    function togglePresentMode() {
+      const isPresent = document.body.classList.toggle('present-mode');
+      document.getElementById('modeToggleBtn').textContent = isPresent ? '切換管理模式（顯示編輯）' : '切換簡報模式（隱藏編輯）';
+    }
+
+    function buildSerializedHtml() {
+      // 儲存前先暫時清空動態渲染節點與狀態，確保產出的 HTML 乾淨不重複
+      const wasPresent = document.body.classList.contains('present-mode');
+      document.body.classList.remove('present-mode');
+      closeModal();
+      document.getElementById('toast').classList.remove('show');
+      document.getElementById('categoryTabs').innerHTML = '';
+      document.getElementById('reportTableBody').innerHTML = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('undoBtn').disabled = true;
+
+      const dataEl = document.getElementById('report-data');
+      dataEl.textContent = '\n' + JSON.stringify(items, null, 2) + '\n  ';
+
+      const htmlOutput = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      // 還原目前畫面狀態
+      if (wasPresent) document.body.classList.add('present-mode');
+      document.getElementById('undoBtn').disabled = undoStack.length === 0;
+      renderAll();
+
+      return htmlOutput;
+    }
+
+    async function saveToFile() {
+      const htmlContent = buildSerializedHtml();
+      if ('showSaveFilePicker' in window && window.location.protocol === 'file:') {
+        try {
+          if (!fileHandle) {
+            fileHandle = await window.showSaveFilePicker({
+              suggestedName: 'index.html',
+              types: [{ description: 'HTML 網頁檔案', accept: { 'text/html': ['.html'] } }]
+            });
+          }
+          const writable = await fileHandle.createWritable();
+          await writable.write(htmlContent);
+          await writable.close();
+          showToast('已成功儲存至本機 HTML 檔案！');
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      downloadCopy(htmlContent);
+    }
+
+    async function saveAsNewFile() {
+      fileHandle = null;
+      await saveToFile();
+    }
+
+    function downloadCopy(preBuiltHtml = null) {
+      const htmlContent = preBuiltHtml || buildSerializedHtml();
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('已下載新版 index.html，請上傳至 GitHub 覆蓋原檔');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    init();
+  </script>
+
+</body></html>
