@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
+<html lang="zh-Hant"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mick / My Reports 我的報告庫</title>
@@ -492,11 +491,11 @@
       <h2>我的報告庫</h2>
       <p>請輸入帳號、密碼與動態驗證碼以檢視清單</p>
       <form onsubmit="handleUnlock(event)">
-        <input type="text" class="auth-input" id="accountInput" placeholder="輸入帳號" autocomplete="username" required autofocus>
-        <input type="password" class="auth-input" id="passwordInput" placeholder="輸入密碼" autocomplete="current-password" required>
+        <input type="text" class="auth-input" id="accountInput" placeholder="輸入帳號" autocomplete="username" required="" autofocus="">
+        <input type="password" class="auth-input" id="passwordInput" placeholder="輸入密碼" autocomplete="current-password" required="">
         <div class="captcha-row">
           <div class="captcha-badge" id="captchaDisplay" title="點擊重新產生驗證碼" onclick="generateCaptcha()">-</div>
-          <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" class="auth-input" id="captchaInput" placeholder="輸入左側 1 碼數字" autocomplete="off" required>
+          <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" class="auth-input" id="captchaInput" placeholder="輸入左側 1 碼數字" autocomplete="off" required="">
         </div>
         <div class="auth-error" id="authError"></div>
         <button type="submit" class="btn btn-primary" style="width: 100%; padding: 10px;">解鎖進入</button>
@@ -517,7 +516,7 @@
       <button class="btn edit-only" onclick="saveToFile()">儲存</button>
       <button class="btn edit-only" onclick="saveAsNewFile()">另存新檔 / 更換檔案</button>
       <button class="btn edit-only" onclick="downloadCopy()">下載副本</button>
-      <button class="btn edit-only" id="undoBtn" onclick="undo()" disabled>復原上一步</button>
+      <button class="btn edit-only" id="undoBtn" onclick="undo()" disabled="">復原上一步</button>
       <button class="btn edit-only" onclick="changePassword()">修改密碼</button>
       <div class="toolbar-right">
         <button class="btn" id="modeToggleBtn" onclick="togglePresentMode()">切換簡報模式（隱藏編輯）</button>
@@ -553,22 +552,22 @@
   <!-- 新增 / 編輯視窗 -->
   <div class="modal-backdrop" id="itemModal">
     <div class="modal">
-      <h3 id="modalTitle">新增報告</h3>
+      <h3 id="modalTitle">編輯報告</h3>
       <form id="itemForm" onsubmit="handleFormSubmit(event)">
-        <input type="hidden" id="editIndex" value="-1">
+        <input type="hidden" id="editIndex" value="3">
         <div class="form-group">
           <label for="itemCategory">分類標籤</label>
-          <input type="text" id="itemCategory" list="categoryOptions" placeholder="例如：國際行銷、決策科學、AI 商業應用" required>
+          <input type="text" id="itemCategory" list="categoryOptions" placeholder="例如：國際行銷、決策科學、AI 商業應用" required="">
           <datalist id="categoryOptions"></datalist>
           <div class="form-hint">可直接選擇現有分類，或輸入新名稱自動建立分頁。</div>
         </div>
         <div class="form-group">
           <label for="itemName">報告名稱</label>
-          <input type="text" id="itemName" placeholder="例如：2026/12/10 期末專題報告" required>
+          <input type="text" id="itemName" placeholder="例如：2026/12/10 期末專題報告" required="">
         </div>
         <div class="form-group">
           <label for="itemUrl">網址 / 相對路徑</label>
-          <input type="text" id="itemUrl" placeholder="例如：./20261210-report.html 或 https://..." required>
+          <input type="text" id="itemUrl" placeholder="例如：./20261210-report.html 或 https://..." required="">
           <div class="form-hint">同資料夾內的網頁可直接填 ./檔名.html</div>
         </div>
         <div class="form-group">
@@ -616,8 +615,8 @@
   },
   {
     "category": "論文報告",
-    "name": "參考文件2",
-    "url": "./論文內容分析_8頁.pdf",
+    "name": "AI 參考文件",
+    "url": "./AlphaPilot_AI_Module01_gemini_v2.html",
     "desc": "課堂發表簡報"
   }
 ]
@@ -1069,5 +1068,5 @@
 
     init();
   </script>
-</body>
-</html>
+
+</body></html>
